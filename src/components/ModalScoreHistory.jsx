@@ -20,7 +20,7 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
       ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 
     // CSVヘッダー
-    let csvContent = `日付時刻,場風局数,アガリ方,和了者,放銃者,親,${playerNames.join(',')}\n`;
+    let csvContent = `日付時刻,場風局数,本場,アガリ方,和了者,放銃者,親,${playerNames.join(',')}\n`;
     
     // 各履歴項目をCSV行に変換
     history.forEach((item) => {
@@ -76,7 +76,8 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
         return str;
       };
       
-      csvContent += `${escapeCsv(dateTime)},${escapeCsv(roundInfo)},${escapeCsv(winType)},${escapeCsv(winner)},${escapeCsv(loser)},${escapeCsv(dealer)},${scoreChanges.map(s => escapeCsv(s)).join(',')}\n`;
+      const honba = item.honba ?? 0;
+      csvContent += `${escapeCsv(dateTime)},${escapeCsv(roundInfo)},${escapeCsv(honba)},${escapeCsv(winType)},${escapeCsv(winner)},${escapeCsv(loser)},${escapeCsv(dealer)},${scoreChanges.map(s => escapeCsv(s)).join(',')}\n`;
     });
 
     const filename = formatCsvFilename('麻雀点数履歴');
@@ -106,7 +107,9 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
               {history.map((item, index) => (
                 <div key={index} className="history-item">
                   <div className="history-item__header">
-                    <span className="history-round">{item.wind}{item.number}局</span>
+                    <span className="history-round">
+                      {item.wind}{item.number}局{item.honba > 0 ? ` ${item.honba}本場` : ''}
+                    </span>
                     <span className="history-type">{item.type}</span>
                     <span className="history-time">{item.timestamp}</span>
                   </div>
@@ -138,6 +141,12 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
                     </div>
                   )}
                   
+                  {item.honbaBonus > 0 && (
+                    <div className="history-reach-bonus">
+                      <p>本場ボーナス（{item.honba}本場）: +{item.honbaBonus}点</p>
+                    </div>
+                  )}
+
                   {item.reachBonus > 0 && (
                     <div className="history-reach-bonus">
                       <p>リーチ棒ボーナス: +{item.reachBonus}点</p>

@@ -13,9 +13,11 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
   const timeStr = String(currentDate.getHours()).padStart(2, '0') + ':' + 
     String(currentDate.getMinutes()).padStart(2, '0');
 
+  const honba = round?.honba ?? 0;
+
   const csvData = [
-    ['日付', '時刻', '風', '局', 'プレイヤー1名', 'プレイヤー1持ち点', 'プレイヤー2名', 'プレイヤー2持ち点', 'プレイヤー3名', 'プレイヤー3持ち点', 'プレイヤー4名', 'プレイヤー4持ち点'],
-    [dateStr, timeStr, round.wind, round.number, ...players.flatMap(p => [p.name, p.score])]
+    ['日付', '時刻', '風', '局', '本場', 'プレイヤー1名', 'プレイヤー1持ち点', 'プレイヤー2名', 'プレイヤー2持ち点', 'プレイヤー3名', 'プレイヤー3持ち点', 'プレイヤー4名', 'プレイヤー4持ち点'],
+    [dateStr, timeStr, round.wind, round.number, honba, ...players.flatMap(p => [p.name, p.score])]
   ];
 
   const csvContent = csvData.map(row => row.join(',')).join('\n');
@@ -42,6 +44,7 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <th>時刻</th>
                     <th>風</th>
                     <th>局</th>
+                    <th>本場</th>
                     <th>プレイヤー1名</th>
                     <th>プレイヤー1持ち点</th>
                     <th>プレイヤー2名</th>
@@ -58,6 +61,7 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <td>{timeStr}</td>
                     <td>{round.wind}</td>
                     <td>{round.number}</td>
+                    <td>{honba}</td>
                     {players.map((player, index) => (
                       <React.Fragment key={index}>
                         <td>{player.name}</td>

@@ -405,7 +405,10 @@ function App() {
       
       // 局情報の復元
       if (lastHistory.roundInfo) {
-        setRound(lastHistory.roundInfo);
+        setRound({
+          ...lastHistory.roundInfo,
+          honba: lastHistory.roundInfo.honba ?? 0,
+        });
       }
       
       // 履歴から最後の項目を削除
@@ -554,30 +557,31 @@ function App() {
 
     const advanceRound = (winnerIndex = null, tenpaiIndexes = []) => {
       setRound((prev) => {
-        let dealerIndex = prev.dealerIndex;
+        const dealerIndex = prev.dealerIndex;
+        const currentHonba = prev.honba ?? 0;
         let nextDealerIndex = dealerIndex;
         let nextNumber = prev.number;
         let nextWind = prev.wind;
+        let nextHonba = currentHonba;
 
         if (winnerIndex !== null) {
           const dealerWon = winnerIndex === dealerIndex;
-          if (!dealerWon) {
+          if (dealerWon) {
+            // 親和了 → 連荘・本場+1
+            nextHonba = currentHonba + 1;
+          } else {
+            // 子和了 → 親交代・本場リセット
             nextDealerIndex = (dealerIndex + 1) % 4;
             nextNumber++;
+            nextHonba = 0;
           }
         } else {
-          if (tenpaiIndexes.length === 0) {
-            // 全員ノーテン → 親継続
-          } else if (tenpaiIndexes.length === 4) {
-            // 全員テンパイ → 親交代
+          // 流局 → 標準ルール（親テンパイなら連荘、親ノーテンなら親流れ。どちらも本場+1）
+          if (!tenpaiIndexes.includes(dealerIndex)) {
             nextDealerIndex = (dealerIndex + 1) % 4;
             nextNumber++;
-          } else {
-            if (!tenpaiIndexes.includes(dealerIndex)) {
-              nextDealerIndex = (dealerIndex + 1) % 4;
-              nextNumber++;
-            }
           }
+          nextHonba = currentHonba + 1;
         }
 
         if (nextNumber > 4) {
@@ -595,6 +599,7 @@ function App() {
           dealerIndex: nextDealerIndex,
           wind: nextWind,
           number: nextNumber,
+          honba: nextHonba,
         };
       });
     };
@@ -690,7 +695,8 @@ function App() {
 
     const handleWinSubmit = ({ han, fu, method, loserIndex }) => {
       const originalScores = players.map(p => p.score);
-      const originalRound = { ...round }; // 現在の局情報を保存
+      const currentHonba = round.honba ?? 0;
+      const originalRound = { ...round, honba: currentHonba }; // 現在の局情報を保存
       const originalReachStates = players.map(p => p.reached);
       const originalReachSticks = reachSticks;
       
@@ -713,12 +719,14 @@ function App() {
       let details = [];
       let gain = 0;
       let reachBonus = 0; // reachBonusを定義
+      const honbaBonus = currentHonba * 300;
+      const tsumoHonbaEach = currentHonba * 100;
 
       if (method === "tsumo") {
-        // ツモの場合
+        // ツモの場合（本場は他家3人それぞれ+100点×本場）
         if (winnerIsDealer) {
           // 親ツモ
-          const childPay = result.child;
+          const childPay = result.child + tsumoHonbaEach;
           updatedPlayers.forEach((player, index) => {
             if (index !== winnerIndex) {
               player.score -= childPay;
@@ -732,8 +740,8 @@ function App() {
           gain = childPay * 3;
         } else {
           // 子ツモ
-          const parentPay = result.parent;
-          const childPay = result.child;
+          const parentPay = result.parent + tsumoHonbaEach;
+          const childPay = result.child + tsumoHonbaEach;
           updatedPlayers.forEach((player, index) => {
             if (index !== winnerIndex) {
               const payment = index === round.dealerIndex ? parentPay : childPay;
@@ -748,9 +756,9 @@ function App() {
           gain = parentPay + (childPay * 2);
         }
       } else {
-        // ロンの場合
+        // ロンの場合（本場は放銃者から+300点×本場）
         const loser = updatedPlayers[loserIndex];
-        const payment = result.total;
+        const payment = result.total + honbaBonus;
         loser.score -= payment;
         gain = payment;
         details.push({
@@ -785,9 +793,11 @@ function App() {
       const historyItem = {
         wind: originalRound.wind,
         number: originalRound.number,
+        honba: currentHonba,
         type: historyType,
         details,
         reachBonus: reachBonus,
+        honbaBonus: honbaBonus,
         scoreChanges,
         dealerName: players[originalRound.dealerIndex].name,
         timestamp: new Date().toLocaleTimeString('ja-JP', { hour12: false, hour: '2-digit', minute: '2-digit' }),
@@ -804,6 +814,8 @@ function App() {
         method,
         details,
         reachBonus,
+        honba: currentHonba,
+        honbaBonus,
         totalGain: gain,
         dealerIndex: round.dealerIndex,
         label: result.type || null,
@@ -856,12 +868,15 @@ function App() {
         minute: '2-digit' 
       });
       
+      const currentHonba = round.honba ?? 0;
       const historyItem = {
         wind: round.wind,
         number: round.number,
+        honba: currentHonba,
         type,
         details,
         reachBonus,
+        honbaBonus: 0,
         scoreChanges,
         dealerName,
         timestamp,
@@ -869,7 +884,8 @@ function App() {
         roundInfo: {
           wind: round.wind,
           number: round.number,
-          dealerIndex: round.dealerIndex
+          dealerIndex: round.dealerIndex,
+          honba: currentHonba,
         },
         // リーチ状態も保存
         reachStates: players.map(p => p.reached),
@@ -1107,7 +1123,9 @@ function App() {
                       <h3>削除される履歴:</h3>
                       <div className="undo-preview__item">
                         <div className="undo-preview__header">
-                          <span className="undo-preview__round">{undoPreview.wind}{undoPreview.number}局</span>
+                          <span className="undo-preview__round">
+                            {undoPreview.wind}{undoPreview.number}局{undoPreview.honba > 0 ? ` ${undoPreview.honba}本場` : ''}
+                          </span>
                           <span className="undo-preview__time">{undoPreview.timestamp}</span>
                         </div>
                         <div className="undo-preview__type">{undoPreview.type}</div>

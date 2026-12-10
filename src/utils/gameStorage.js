@@ -22,6 +22,7 @@ export function createInitialRound(dealerIndex = null) {
     wind: '東',
     number: 1,
     dealerIndex: validDealerIndex,
+    honba: 0,
   };
 }
 
@@ -55,6 +56,10 @@ function isValidPlayer(player) {
 }
 
 function isValidRound(round) {
+  const validHonba =
+    round?.honba === undefined ||
+    (typeof round.honba === 'number' && Number.isInteger(round.honba) && round.honba >= 0);
+
   return (
     round !== null &&
     typeof round === 'object' &&
@@ -66,7 +71,8 @@ function isValidRound(round) {
     typeof round.dealerIndex === 'number' &&
     Number.isInteger(round.dealerIndex) &&
     round.dealerIndex >= 0 &&
-    round.dealerIndex < 4
+    round.dealerIndex < 4 &&
+    validHonba
   );
 }
 
@@ -105,6 +111,7 @@ export function loadGameState() {
         wind: parsed.round.wind,
         number: parsed.round.number,
         dealerIndex: parsed.round.dealerIndex,
+        honba: typeof parsed.round.honba === 'number' ? parsed.round.honba : 0,
       },
       scoreHistory: parsed.scoreHistory,
       sourceQuery: typeof parsed.sourceQuery === 'string' ? parsed.sourceQuery : '',

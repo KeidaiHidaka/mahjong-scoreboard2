@@ -2,14 +2,22 @@
 
 import React from "react";
 
-function CenterInfo({ round, reachSticks = 0, onDraw, onHaipai, onOthers, className }) {
+function CenterInfo({ round, reachSticks = 0, onHaipai, onOthers, className }) {
   const wind = round?.wind ?? "東";
   const number = round?.number ?? 1;
+  const honba = round?.honba ?? 0;
 
   return (
     <div className={`panel panel--center ${className || ''}`}>
       <div className="round-info">
-        {wind}{number}局
+        {wind === "終了" ? (
+          "終了"
+        ) : (
+          <>
+            <span>{wind}{number}局</span>
+            <span className="round-info__honba">{honba}本場</span>
+          </>
+        )}
       </div>
       <div className="reach-sticks">リーチ棒：{reachSticks}</div>
       <div className="center-buttons">

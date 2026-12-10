@@ -68,6 +68,12 @@ function ModalResult({ visible, result, players, onClose }) {
           </ul>
         </div>
         
+        {result.honbaBonus > 0 && (
+          <div className="modal-result__reach-bonus">
+            本場（{result.honba}本場）: +{result.honbaBonus}点（支払い内訳に含む）
+          </div>
+        )}
+
         {result.reachBonus > 0 && (
           <div className="modal-result__reach-bonus">
             リーチ棒: +{result.reachBonus}点

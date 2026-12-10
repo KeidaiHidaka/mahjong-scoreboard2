@@ -21,6 +21,16 @@
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--border-radius-md);
   border: 2px solid var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.round-info__honba {
+  font-size: 0.55em;
+  color: var(--color-gold);
+  margin-top: 2px;
 }
 
 .reach-sticks {
