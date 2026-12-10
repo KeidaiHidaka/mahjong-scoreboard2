@@ -184,27 +184,19 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
             <h3 className="win-modal__chips-title">ボーナスチップ</h3>
 
             <div className="form-group">
-              <label>一発</label>
-              <div className="win-modal__method-options">
-                <label>
+              <label className="toggle-switch-row">
+                <span className="toggle-switch-row__label">一発</span>
+                <span className="toggle-switch">
                   <input
-                    type="radio"
-                    name="ippatsu"
-                    checked={!ippatsu}
-                    onChange={() => setIppatsu(false)}
-                  />
-                  なし
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="ippatsu"
+                    type="checkbox"
+                    role="switch"
+                    aria-checked={ippatsu}
                     checked={ippatsu}
-                    onChange={() => setIppatsu(true)}
+                    onChange={(e) => setIppatsu(e.target.checked)}
                   />
-                  あり（+1枚）
-                </label>
-              </div>
+                  <span className="toggle-switch__slider" />
+                </span>
+              </label>
             </div>
 
             <div className="win-modal__chips-grid">

@@ -7,8 +7,12 @@ import {
   CHIP_POINT_VALUE,
   formatChips,
   formatChipsCsv,
-  getChipAdjustedScore,
 } from "../utils/chips";
+import {
+  calculatePlayerRankings,
+  formatPoints,
+  formatPointsCsv,
+} from "../utils/rankingPoints";
 
 function ModalExport({ visible, players, round, onClose, onExport }) {
   if (!visible) return null;
@@ -22,6 +26,12 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
 
   const honba = round?.honba ?? 0;
 
+  // プレイヤー順（1〜4）に戻して出力する
+  const rankedList = calculatePlayerRankings(players);
+  const playersWithPoints = [...rankedList].sort(
+    (a, b) => a.originalIndex - b.originalIndex
+  );
+
   const escapeCsv = (field) => {
     const str = String(field);
     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
@@ -30,22 +40,25 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
     return str;
   };
 
-  const playerHeaders = players.flatMap((_, index) => [
+  const playerHeaders = playersWithPoints.flatMap((_, index) => [
     `プレイヤー${index + 1}名`,
     `プレイヤー${index + 1}持ち点`,
+    `プレイヤー${index + 1}順位`,
+    `プレイヤー${index + 1}順位点込p`,
     `プレイヤー${index + 1}チップ`,
     `プレイヤー${index + 1}チップ反映点`,
+    `プレイヤー${index + 1}最終p`,
   ]);
 
-  const playerValues = players.flatMap((p) => {
-    const chips = p.chips ?? 0;
-    return [
-      p.name,
-      p.score,
-      formatChipsCsv(chips),
-      getChipAdjustedScore(p.score, chips),
-    ];
-  });
+  const playerValues = playersWithPoints.flatMap((p) => [
+    p.name,
+    p.score,
+    p.ranking,
+    formatPointsCsv(p.scorePoints),
+    formatChipsCsv(p.chips),
+    p.adjustedScore,
+    formatPointsCsv(p.finalPoints),
+  ]);
 
   const csvData = [
     ['日付', '時刻', '風', '局', '本場', ...playerHeaders],
@@ -69,7 +82,7 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
           <div className="export-preview">
             <h3>出力データプレビュー</h3>
             <p className="export-preview__note">
-              ※チップ反映点は 1枚 = {CHIP_P_VALUE}p（{CHIP_POINT_VALUE.toLocaleString()}点）換算です。
+              ※30,000点返し／順位点（+50, +10, -10, -30、同点折半）／チップ1枚 = {CHIP_P_VALUE}p（{CHIP_POINT_VALUE.toLocaleString()}点）
             </p>
             <div className="csv-preview">
               <table className="export-table">
@@ -80,12 +93,15 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <th>風</th>
                     <th>局</th>
                     <th>本場</th>
-                    {players.map((_, index) => (
+                    {playersWithPoints.map((_, index) => (
                       <React.Fragment key={index}>
-                        <th>プレイヤー{index + 1}名</th>
+                        <th>P{index + 1}名</th>
                         <th>持ち点</th>
+                        <th>順位</th>
+                        <th>順位点込p</th>
                         <th>チップ</th>
                         <th>チップ反映点</th>
+                        <th>最終p</th>
                       </React.Fragment>
                     ))}
                   </tr>
@@ -97,18 +113,17 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <td>{round.wind}</td>
                     <td>{round.number}</td>
                     <td>{honba}</td>
-                    {players.map((player, index) => {
-                      const chips = player.chips ?? 0;
-                      const adjusted = getChipAdjustedScore(player.score, chips);
-                      return (
-                        <React.Fragment key={index}>
-                          <td>{player.name}</td>
-                          <td>{player.score.toLocaleString()}</td>
-                          <td>{formatChips(chips)}</td>
-                          <td>{adjusted.toLocaleString()}</td>
-                        </React.Fragment>
-                      );
-                    })}
+                    {playersWithPoints.map((player, index) => (
+                      <React.Fragment key={index}>
+                        <td>{player.name}</td>
+                        <td>{player.score.toLocaleString()}</td>
+                        <td>{player.ranking}位</td>
+                        <td>{formatPoints(player.scorePoints)}</td>
+                        <td>{formatChips(player.chips)}</td>
+                        <td>{player.adjustedScore.toLocaleString()}</td>
+                        <td>{formatPoints(player.finalPoints)}</td>
+                      </React.Fragment>
+                    ))}
                   </tr>
                 </tbody>
               </table>

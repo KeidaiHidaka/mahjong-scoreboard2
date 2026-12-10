@@ -464,6 +464,8 @@
 
 .win-modal {
   /* .modal--medium を継承 */
+  width: min(90vw, 420px);
+  box-sizing: border-box;
 }
 
 .win-modal .form-group {
@@ -1810,6 +1812,71 @@
   color: var(--color-gold);
 }
 
+.win-modal .form-group label.toggle-switch-row,
+.toggle-switch-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch-row__label {
+  font-weight: bold;
+  color: var(--color-white);
+  line-height: 1;
+  justify-self: start;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-switch__slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-switch__slider::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-switch__slider {
+  background: #4caf50;
+}
+
+.toggle-switch input:checked + .toggle-switch__slider::after {
+  transform: translateX(20px);
+}
+
+.toggle-switch input:focus-visible + .toggle-switch__slider {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .win-modal__chips-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1854,6 +1921,14 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.ranking-section__subtitle {
+  display: block;
+  font-size: 12px;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 2px;
+}
+
 .ranking-item__values {
   display: flex;
   flex-direction: column;
@@ -1872,6 +1947,14 @@
 }
 
 .ranking-item__chips--negative {
+  color: #ff9a9a;
+}
+
+.ranking-item__score--positive {
+  color: #80ffb4;
+}
+
+.ranking-item__score--negative {
   color: #ff9a9a;
 }
 
