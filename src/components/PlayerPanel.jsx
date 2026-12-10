@@ -1,7 +1,7 @@
 // src/components/PlayerPanel.jsx
 
 import React, { useState } from "react";
-import { formatChips } from "../utils/chips";
+import { formatChipsSigned } from "../utils/chips";
 
 function PlayerPanel({
   name,
@@ -67,7 +67,7 @@ function PlayerPanel({
           </div>
         )}
         <div className="player-panel__stats">
-          <span className="player-panel__score">{score} 点</span>
+          <span className="player-panel__score">{score}</span>
           <span
             className={`player-panel__chips ${
               chips > 0
@@ -77,7 +77,7 @@ function PlayerPanel({
                   : ""
             }`}
           >
-            チップ {formatChips(chips)}
+            チップ {formatChipsSigned(chips)}
           </span>
         </div>
       </div>
