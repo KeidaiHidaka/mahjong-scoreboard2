@@ -2,6 +2,13 @@
 
 import React from "react";
 import { formatCsvFilename } from "../utils/csvFilename";
+import {
+  CHIP_P_VALUE,
+  CHIP_POINT_VALUE,
+  formatChips,
+  formatChipsCsv,
+  getChipAdjustedScore,
+} from "../utils/chips";
 
 function ModalExport({ visible, players, round, onClose, onExport }) {
   if (!visible) return null;
@@ -15,12 +22,37 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
 
   const honba = round?.honba ?? 0;
 
+  const escapeCsv = (field) => {
+    const str = String(field);
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const playerHeaders = players.flatMap((_, index) => [
+    `プレイヤー${index + 1}名`,
+    `プレイヤー${index + 1}持ち点`,
+    `プレイヤー${index + 1}チップ`,
+    `プレイヤー${index + 1}チップ反映点`,
+  ]);
+
+  const playerValues = players.flatMap((p) => {
+    const chips = p.chips ?? 0;
+    return [
+      p.name,
+      p.score,
+      formatChipsCsv(chips),
+      getChipAdjustedScore(p.score, chips),
+    ];
+  });
+
   const csvData = [
-    ['日付', '時刻', '風', '局', '本場', 'プレイヤー1名', 'プレイヤー1持ち点', 'プレイヤー2名', 'プレイヤー2持ち点', 'プレイヤー3名', 'プレイヤー3持ち点', 'プレイヤー4名', 'プレイヤー4持ち点'],
-    [dateStr, timeStr, round.wind, round.number, honba, ...players.flatMap(p => [p.name, p.score])]
+    ['日付', '時刻', '風', '局', '本場', ...playerHeaders],
+    [dateStr, timeStr, round.wind, round.number, honba, ...playerValues],
   ];
 
-  const csvContent = csvData.map(row => row.join(',')).join('\n');
+  const csvContent = csvData.map(row => row.map(escapeCsv).join(',')).join('\n');
 
   const handleExport = () => {
     onExport(csvContent, formatCsvFilename('麻雀結果'));
@@ -36,6 +68,9 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
         <div className="modal__content">
           <div className="export-preview">
             <h3>出力データプレビュー</h3>
+            <p className="export-preview__note">
+              ※チップ反映点は 1枚 = {CHIP_P_VALUE}p（{CHIP_POINT_VALUE.toLocaleString()}点）換算です。
+            </p>
             <div className="csv-preview">
               <table className="export-table">
                 <thead>
@@ -45,14 +80,14 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <th>風</th>
                     <th>局</th>
                     <th>本場</th>
-                    <th>プレイヤー1名</th>
-                    <th>プレイヤー1持ち点</th>
-                    <th>プレイヤー2名</th>
-                    <th>プレイヤー2持ち点</th>
-                    <th>プレイヤー3名</th>
-                    <th>プレイヤー3持ち点</th>
-                    <th>プレイヤー4名</th>
-                    <th>プレイヤー4持ち点</th>
+                    {players.map((_, index) => (
+                      <React.Fragment key={index}>
+                        <th>プレイヤー{index + 1}名</th>
+                        <th>持ち点</th>
+                        <th>チップ</th>
+                        <th>チップ反映点</th>
+                      </React.Fragment>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -62,12 +97,18 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
                     <td>{round.wind}</td>
                     <td>{round.number}</td>
                     <td>{honba}</td>
-                    {players.map((player, index) => (
-                      <React.Fragment key={index}>
-                        <td>{player.name}</td>
-                        <td>{player.score.toLocaleString()}</td>
-                      </React.Fragment>
-                    ))}
+                    {players.map((player, index) => {
+                      const chips = player.chips ?? 0;
+                      const adjusted = getChipAdjustedScore(player.score, chips);
+                      return (
+                        <React.Fragment key={index}>
+                          <td>{player.name}</td>
+                          <td>{player.score.toLocaleString()}</td>
+                          <td>{formatChips(chips)}</td>
+                          <td>{adjusted.toLocaleString()}</td>
+                        </React.Fragment>
+                      );
+                    })}
                   </tr>
                 </tbody>
               </table>

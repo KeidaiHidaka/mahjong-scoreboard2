@@ -9,6 +9,7 @@ export function createDefaultPlayers(names = []) {
     name: names[index] || `プレイヤー${index + 1}`,
     score: DEFAULT_SCORE,
     reached: false,
+    chips: 0,
   }));
 }
 
@@ -45,13 +46,18 @@ export function parseUrlGameParams(search = '') {
 }
 
 function isValidPlayer(player) {
+  const validChips =
+    player?.chips === undefined ||
+    (typeof player.chips === 'number' && Number.isInteger(player.chips));
+
   return (
     player !== null &&
     typeof player === 'object' &&
     typeof player.name === 'string' &&
     typeof player.score === 'number' &&
     Number.isFinite(player.score) &&
-    typeof player.reached === 'boolean'
+    typeof player.reached === 'boolean' &&
+    validChips
   );
 }
 
@@ -105,6 +111,7 @@ export function loadGameState() {
         name: p.name,
         score: p.score,
         reached: p.reached,
+        chips: typeof p.chips === 'number' ? p.chips : 0,
       })),
       reachSticks: parsed.reachSticks,
       round: {

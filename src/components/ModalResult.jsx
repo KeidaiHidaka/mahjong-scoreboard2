@@ -80,6 +80,31 @@ function ModalResult({ visible, result, players, onClose }) {
           </div>
         )}
 
+        {result.chipInfo && result.chipInfo.unit > 0 && (
+          <div className="modal-result__chip-bonus">
+            ボーナスチップ: +{result.chipInfo.totalGain}枚（
+            {result.method === "tsumo"
+              ? `他家各${result.chipInfo.unit}枚`
+              : `放銃者から${result.chipInfo.unit}枚`}
+            {[
+              result.chipInfo.ippatsu ? "一発" : null,
+              result.chipInfo.redDora > 0 ? `赤${result.chipInfo.redDora}` : null,
+              result.chipInfo.uraDora > 0 ? `裏${result.chipInfo.uraDora}` : null,
+            ]
+              .filter(Boolean)
+              .length > 0
+              ? `｜${[
+                  result.chipInfo.ippatsu ? "一発" : null,
+                  result.chipInfo.redDora > 0 ? `赤${result.chipInfo.redDora}` : null,
+                  result.chipInfo.uraDora > 0 ? `裏${result.chipInfo.uraDora}` : null,
+                ]
+                  .filter(Boolean)
+                  .join("・")}`
+              : ""}
+            ）
+          </div>
+        )}
+
         <div className="modal-result__total">
           合計得点: +{result.totalGain}点
         </div>

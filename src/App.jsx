@@ -356,7 +356,7 @@ function App() {
       if (scoreHistory.length === 0) return;
       
       const lastHistory = scoreHistory[scoreHistory.length - 1];
-      const updatedPlayers = [...players];
+      const updatedPlayers = players.map((p) => ({ ...p, chips: p.chips ?? 0 }));
       
       // 履歴データの整合性チェック
       if (!lastHistory || !lastHistory.reachStates || !Array.isArray(lastHistory.reachStates) || 
@@ -381,6 +381,15 @@ function App() {
           updatedPlayers[index].score -= change.change;
         }
       });
+
+      // チップ変動を逆算して復元
+      if (Array.isArray(lastHistory.chipChanges)) {
+        lastHistory.chipChanges.forEach((change, index) => {
+          if (change && typeof change.change === 'number' && index < updatedPlayers.length) {
+            updatedPlayers[index].chips -= change.change;
+          }
+        });
+      }
       
       // 現在リーチしている全ての人をまず解除し、1000点を戻す
       // これにより、履歴後に行われたリーチを全て取り消す
@@ -693,14 +702,15 @@ function App() {
 
     // 7. handleWinSubmit の更新（既存の関数を置き換え）
 
-    const handleWinSubmit = ({ han, fu, method, loserIndex }) => {
+    const handleWinSubmit = ({ han, fu, method, loserIndex, ippatsu = false, redDora = 0, uraDora = 0 }) => {
       const originalScores = players.map(p => p.score);
+      const originalChips = players.map(p => p.chips ?? 0);
       const currentHonba = round.honba ?? 0;
       const originalRound = { ...round, honba: currentHonba }; // 現在の局情報を保存
       const originalReachStates = players.map(p => p.reached);
       const originalReachSticks = reachSticks;
       
-      const updatedPlayers = [...players];
+      const updatedPlayers = players.map((p) => ({ ...p, chips: p.chips ?? 0 }));
       const winner = updatedPlayers[winnerIndex];
       const winnerIsDealer = winnerIndex === round.dealerIndex;
 
@@ -721,15 +731,17 @@ function App() {
       let reachBonus = 0; // reachBonusを定義
       const honbaBonus = currentHonba * 300;
       const tsumoHonbaEach = currentHonba * 100;
+      const chipUnit = (ippatsu ? 1 : 0) + redDora + uraDora;
 
       if (method === "tsumo") {
-        // ツモの場合（本場は他家3人それぞれ+100点×本場）
+        // ツモの場合（本場は他家3人それぞれ+100点×本場、チップは他家3人から各chipUnit枚）
         if (winnerIsDealer) {
           // 親ツモ
           const childPay = result.child + tsumoHonbaEach;
           updatedPlayers.forEach((player, index) => {
             if (index !== winnerIndex) {
               player.score -= childPay;
+              if (chipUnit > 0) player.chips -= chipUnit;
               details.push({
                 from: player.name,
                 to: winner.name,
@@ -746,6 +758,7 @@ function App() {
             if (index !== winnerIndex) {
               const payment = index === round.dealerIndex ? parentPay : childPay;
               player.score -= payment;
+              if (chipUnit > 0) player.chips -= chipUnit;
               details.push({
                 from: player.name,
                 to: winner.name,
@@ -755,11 +768,18 @@ function App() {
           });
           gain = parentPay + (childPay * 2);
         }
+        if (chipUnit > 0) {
+          winner.chips += chipUnit * 3;
+        }
       } else {
-        // ロンの場合（本場は放銃者から+300点×本場）
+        // ロンの場合（本場は放銃者から+300点×本場、チップは放銃者からchipUnit枚）
         const loser = updatedPlayers[loserIndex];
         const payment = result.total + honbaBonus;
         loser.score -= payment;
+        if (chipUnit > 0) {
+          loser.chips -= chipUnit;
+          winner.chips += chipUnit;
+        }
         gain = payment;
         details.push({
           from: loser.name,
@@ -777,11 +797,22 @@ function App() {
       // 勝者に得点を加算
       winner.score += gain;
 
-      // 点数変動を計算
+      // 点数変動・チップ変動を計算
       const scoreChanges = updatedPlayers.map((player, index) => ({
         name: player.name,
         change: player.score - originalScores[index]
       }));
+      const chipChanges = updatedPlayers.map((player, index) => ({
+        name: player.name,
+        change: player.chips - originalChips[index]
+      }));
+      const chipInfo = {
+        ippatsu,
+        redDora,
+        uraDora,
+        unit: chipUnit,
+        totalGain: method === "tsumo" ? chipUnit * 3 : chipUnit,
+      };
 
       const resetPlayers = updatedPlayers.map((p) => ({ ...p, reached: false }));
       setPlayers(resetPlayers);
@@ -799,6 +830,8 @@ function App() {
         reachBonus: reachBonus,
         honbaBonus: honbaBonus,
         scoreChanges,
+        chipChanges,
+        chipInfo,
         dealerName: players[originalRound.dealerIndex].name,
         timestamp: new Date().toLocaleTimeString('ja-JP', { hour12: false, hour: '2-digit', minute: '2-digit' }),
         roundInfo: originalRound, // 元の局情報
@@ -816,6 +849,7 @@ function App() {
         reachBonus,
         honba: currentHonba,
         honbaBonus,
+        chipInfo,
         totalGain: gain,
         dealerIndex: round.dealerIndex,
         label: result.type || null,

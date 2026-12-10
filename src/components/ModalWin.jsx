@@ -32,6 +32,9 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
   const [fu, setFu] = useState(30);
   const [method, setMethod] = useState(initialMethod);
   const [loserIndex, setLoserIndex] = useState(null);
+  const [ippatsu, setIppatsu] = useState(false);
+  const [redDora, setRedDora] = useState(0);
+  const [uraDora, setUraDora] = useState(0);
   const [error, setError] = useState("");
   
   // 符計算モーダルの状態を追加
@@ -43,10 +46,15 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
       setFu(30);
       setMethod(initialMethod);
       setLoserIndex(null);
+      setIppatsu(false);
+      setRedDora(0);
+      setUraDora(0);
       setError("");
       setShowFuCalculator(false);
     }
   }, [visible, initialMethod]);
+
+  const chipUnit = (ippatsu ? 1 : 0) + redDora + uraDora;
 
   const handleSubmit = () => {
     const validationError = getHanFuValidationError(han, fu, method);
@@ -59,7 +67,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
       return;
     }
     setError(""); // エラーなしの場合はクリアしてから送信
-    onSubmit({ han, fu, method, loserIndex });
+    onSubmit({ han, fu, method, loserIndex, ippatsu, redDora, uraDora });
   };
 
   // 符計算モーダルから符が確定された時の処理
@@ -131,6 +139,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
               <label>
                 <input
                   type="radio"
+                  name="win-method"
                   value="ron"
                   checked={method === "ron"}
                   onChange={(e) => setMethod(e.target.value)}
@@ -140,6 +149,7 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
               <label>
                 <input
                   type="radio"
+                  name="win-method"
                   value="tsumo"
                   checked={method === "tsumo"}
                   onChange={(e) => setMethod(e.target.value)}
@@ -169,6 +179,66 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
               </select>
             </div>
           )}
+
+          <div className="win-modal__chips-section">
+            <h3 className="win-modal__chips-title">ボーナスチップ</h3>
+
+            <div className="form-group">
+              <label>一発</label>
+              <div className="win-modal__method-options">
+                <label>
+                  <input
+                    type="radio"
+                    name="ippatsu"
+                    checked={!ippatsu}
+                    onChange={() => setIppatsu(false)}
+                  />
+                  なし
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="ippatsu"
+                    checked={ippatsu}
+                    onChange={() => setIppatsu(true)}
+                  />
+                  あり（+1枚）
+                </label>
+              </div>
+            </div>
+
+            <div className="win-modal__chips-grid">
+              <div className="form-group">
+                <label>赤の枚数（0〜12）</label>
+                <select value={redDora} onChange={(e) => setRedDora(Number(e.target.value))}>
+                  {Array.from({ length: 13 }, (_, i) => (
+                    <option key={i} value={i}>
+                      {i}枚
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>裏の枚数（0〜14）</label>
+                <select value={uraDora} onChange={(e) => setUraDora(Number(e.target.value))}>
+                  {Array.from({ length: 15 }, (_, i) => (
+                    <option key={i} value={i}>
+                      {i}枚
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {chipUnit > 0 && (
+              <div className="win-modal__chips-preview">
+                {method === "tsumo"
+                  ? `チップ移動: 他家3人から各${chipUnit}枚（計 +${chipUnit * 3}枚）`
+                  : `チップ移動: 放銃者から +${chipUnit}枚`}
+              </div>
+            )}
+          </div>
           
           {error && <p className="error-message">{error}</p>}
         </div>

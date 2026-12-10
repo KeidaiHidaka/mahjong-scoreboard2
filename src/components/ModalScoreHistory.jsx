@@ -3,6 +3,7 @@
 import React from "react";
 import "./styles/modals.css";
 import { formatCsvFilename } from "../utils/csvFilename";
+import { formatChips, formatChipsCsv } from "../utils/chips";
 
 function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
   if (!visible) return null;
@@ -20,7 +21,8 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
       ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 
     // CSVヘッダー
-    let csvContent = `日付時刻,場風局数,本場,アガリ方,和了者,放銃者,親,${playerNames.join(',')}\n`;
+    const chipHeaders = playerNames.map((name) => `${name}(チップ)`);
+    let csvContent = `日付時刻,場風局数,本場,アガリ方,和了者,放銃者,親,${playerNames.join(',')},${chipHeaders.join(',')}\n`;
     
     // 各履歴項目をCSV行に変換
     history.forEach((item) => {
@@ -67,6 +69,16 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
         });
       }
       
+      // 各プレイヤーのチップ変動
+      const chipChanges = new Array(4).fill('0');
+      if (item.chipChanges) {
+        item.chipChanges.forEach((change, index) => {
+          if (index < 4) {
+            chipChanges[index] = formatChipsCsv(change.change);
+          }
+        });
+      }
+
       // CSVエスケープ処理
       const escapeCsv = (field) => {
         const str = String(field);
@@ -77,7 +89,7 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
       };
       
       const honba = item.honba ?? 0;
-      csvContent += `${escapeCsv(dateTime)},${escapeCsv(roundInfo)},${escapeCsv(honba)},${escapeCsv(winType)},${escapeCsv(winner)},${escapeCsv(loser)},${escapeCsv(dealer)},${scoreChanges.map(s => escapeCsv(s)).join(',')}\n`;
+      csvContent += `${escapeCsv(dateTime)},${escapeCsv(roundInfo)},${escapeCsv(honba)},${escapeCsv(winType)},${escapeCsv(winner)},${escapeCsv(loser)},${escapeCsv(dealer)},${scoreChanges.map(s => escapeCsv(s)).join(',')},${chipChanges.map(c => escapeCsv(c)).join(',')}\n`;
     });
 
     const filename = formatCsvFilename('麻雀点数履歴');
@@ -141,6 +153,24 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
                     </div>
                   )}
                   
+                  {item.chipInfo && item.chipInfo.unit > 0 && (
+                    <div className="history-reach-bonus">
+                      <p>
+                        ボーナスチップ: +{item.chipInfo.totalGain}枚
+                        {item.chipChanges && (
+                          <span>
+                            （
+                            {item.chipChanges
+                              .filter((c) => c.change !== 0)
+                              .map((c) => `${c.name} ${formatChips(c.change)}`)
+                              .join(" / ")}
+                            ）
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  )}
+
                   {item.honbaBonus > 0 && (
                     <div className="history-reach-bonus">
                       <p>本場ボーナス（{item.honba}本場）: +{item.honbaBonus}点</p>

@@ -27,7 +27,7 @@ function ModalReset({ visible, onConfirm, onCancel }) {
         </div>
         <div className="modal__content">
           <p className="modal-reset__description">
-            現在の点数・局・供託棒・点数移動履歴をリセットし、東1局（25,000点持ち）から新しく始めます。
+            現在の点数・チップ・局・供託棒・点数移動履歴をリセットし、東1局（25,000点持ち・0本場）から新しく始めます。
           </p>
           <p className="modal-reset__warning">
             ※ リセットすると現在の対局データは元に戻せません。

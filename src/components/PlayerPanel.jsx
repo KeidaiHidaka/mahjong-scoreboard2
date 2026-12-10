@@ -1,10 +1,12 @@
 // src/components/PlayerPanel.jsx
 
 import React, { useState } from "react";
+import { formatChips } from "../utils/chips";
 
 function PlayerPanel({
   name,
   score,
+  chips = 0,
   reached,
   reversed,
   onReach,
@@ -64,7 +66,20 @@ function PlayerPanel({
             <span className="player-panel__wind">{wind}</span>
           </div>
         )}
-        <span className="player-panel__score">{score} 点</span>
+        <div className="player-panel__stats">
+          <span className="player-panel__score">{score} 点</span>
+          <span
+            className={`player-panel__chips ${
+              chips > 0
+                ? "player-panel__chips--positive"
+                : chips < 0
+                  ? "player-panel__chips--negative"
+                  : ""
+            }`}
+          >
+            チップ {formatChips(chips)}
+          </span>
+        </div>
       </div>
 
       <div className="player-panel__buttons">
