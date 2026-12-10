@@ -1,6 +1,7 @@
 // src/components/ModalExport.jsx
 
 import React from "react";
+import { formatCsvFilename } from "../utils/csvFilename";
 
 function ModalExport({ visible, players, round, onClose, onExport }) {
   if (!visible) return null;
@@ -20,7 +21,7 @@ function ModalExport({ visible, players, round, onClose, onExport }) {
   const csvContent = csvData.map(row => row.join(',')).join('\n');
 
   const handleExport = () => {
-    onExport(csvContent, `麻雀結果_${dateStr}_${timeStr.replace(':', '')}.csv`);
+    onExport(csvContent, formatCsvFilename('麻雀結果'));
   };
 
   return (

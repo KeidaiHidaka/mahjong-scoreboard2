@@ -2,6 +2,7 @@
 
 import React from "react";
 import "./styles/modals.css";
+import { formatCsvFilename } from "../utils/csvFilename";
 
 function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
   if (!visible) return null;
@@ -78,7 +79,7 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
       csvContent += `${escapeCsv(dateTime)},${escapeCsv(roundInfo)},${escapeCsv(winType)},${escapeCsv(winner)},${escapeCsv(loser)},${escapeCsv(dealer)},${scoreChanges.map(s => escapeCsv(s)).join(',')}\n`;
     });
 
-    const filename = `mahjong_score_history_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+    const filename = formatCsvFilename('麻雀点数履歴');
     onCsvExport(csvContent, filename);
   };
 
