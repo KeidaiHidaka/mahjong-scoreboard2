@@ -12,7 +12,6 @@ const tsumoChildScoreTable = {
 },
 2: {
     20: { child: 400, parent: 700 },
-    25: { child: 800, parent: 1600 },
     30: { child: 500, parent: 1000 },
     40: { child: 700, parent: 1300 },
     50: { child: 800, parent: 1600 },
@@ -61,12 +60,11 @@ const tsumoDealerScoreTable = {
     80: { child: 1300 },
     90: { child: 1500 },
     100: { child: 1600 },
-    110: { child: 1800 }, // 違うかも？
+    110: { child: 1800 },
 },
 2: {
-    20: { child: 700 }, // 違うかも？
-    25: { child: 800 }, // 違うかも？
-    30: { child: 500 },
+    20: { child: 700 },
+    30: { child: 1000 },
     40: { child: 1300 },
     50: { child: 1600 },
     60: { child: 2000 },
@@ -133,7 +131,7 @@ const ronChildScoreTable = {
     40: 5200,
     50: 6400, 
     60: 7700, 
-    70: 4500,
+    70: 8000,
     80: 8000, 
     90: 8000, 
     100: 8000, 

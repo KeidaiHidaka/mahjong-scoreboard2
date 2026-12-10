@@ -11,6 +11,7 @@ function ModalFuCalculator({ visible, onCalculated, onCancel }) {
   const [totalPoints, setTotalPoints] = useState(0);
   const [isChiitoitsu, setIsChiitoitsu] = useState(false);
   const [isOverrideMode, setIsOverrideMode] = useState(false);
+  const [overridePoints, setOverridePoints] = useState(null);
   const [tempState, setTempState] = useState({});
   const [history, setHistory] = useState([]);
 
@@ -21,6 +22,7 @@ function ModalFuCalculator({ visible, onCalculated, onCancel }) {
       setTotalPoints(0);
       setIsChiitoitsu(false);
       setIsOverrideMode(false);
+      setOverridePoints(null);
       setTempState({});
       setHistory([]);
     }
@@ -55,12 +57,14 @@ function ModalFuCalculator({ visible, onCalculated, onCancel }) {
 
     if (override) {
       setIsOverrideMode(true);
+      setOverridePoints(points);
       setHistory(prev => [...prev, { id: currentId, label, points, override }]);
       setCurrentId(next);
       return;
     }
 
     setIsOverrideMode(false);
+    setOverridePoints(null);
 
     if (addedPoints > 0) {
       setTotalPoints(prev => prev + addedPoints);
@@ -84,6 +88,7 @@ function ModalFuCalculator({ visible, onCalculated, onCancel }) {
     }
 
     setIsOverrideMode(false);
+    setOverridePoints(null);
   };
 
   const handleConfirm = (calculatedFu) => {
@@ -111,8 +116,8 @@ function ModalFuCalculator({ visible, onCalculated, onCancel }) {
 
   if (!visible) return null;
 
-  const roundUpPoints = isOverrideMode
-    ? totalPoints
+  const roundUpPoints = isOverrideMode && overridePoints !== null
+    ? overridePoints
     : isChiitoitsu
       ? totalPoints
       : Math.ceil(totalPoints / 10) * 10;

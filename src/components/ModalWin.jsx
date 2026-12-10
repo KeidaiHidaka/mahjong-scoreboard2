@@ -6,15 +6,25 @@ import "./styles/modals.css";
 
 const validFuList = [20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110];
 
-function isValidHanFu(han, fu) {
-  if (han >= 5) return true; // 満貫以上は常にOK
-  if (!validFuList.includes(fu)) return false;
+function getHanFuValidationError(han, fu, method) {
+  if (han >= 5) return ""; // 満貫以上は常にOK
+  if (!validFuList.includes(fu)) {
+    return "その翻数と符の組み合わせは無効です。";
+  }
 
-  const invalidCombinations = [
-    [1, 20], [1, 25], 
-  ];
+  if (han === 1 && (fu === 20 || fu === 25)) {
+    return "1翻で20符・25符の組み合わせは無効です。";
+  }
 
-  return !invalidCombinations.some(([h, f]) => h === han && f === fu);
+  if (method === "ron" && fu === 20) {
+    return "20符はツモ（平和ツモ）のみ有効です。";
+  }
+
+  if (method === "tsumo" && han === 2 && fu === 25) {
+    return "25符（七対子）のツモは3翻以上になります。";
+  }
+
+  return "";
 }
 
 function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMethod = "ron"}) {
@@ -39,8 +49,9 @@ function ModalWin({ visible, winnerIndex, players, onSubmit, onCancel, initialMe
   }, [visible, initialMethod]);
 
   const handleSubmit = () => {
-    if (!isValidHanFu(han, fu)) {
-      setError("その翻数と符の組み合わせは無効です。");
+    const validationError = getHanFuValidationError(han, fu, method);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     if (method === "ron" && loserIndex === null) {
