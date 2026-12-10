@@ -18,6 +18,15 @@ import ModalPenalty from './components/ModalPenalty'
 import ModalExport from './components/ModalExport'
 import ModalScoreHistory from './components/ModalScoreHistory'
 import ModalUrlGenerator from './components/ModalUrlGenerator'
+import ModalReset from './components/ModalReset'
+import {
+  clearGameState,
+  createDefaultPlayers,
+  createInitialRound,
+  loadGameState,
+  parseUrlGameParams,
+  saveGameState,
+} from './utils/gameStorage'
 
 import scoreTable  from './scoreTable'
 
@@ -148,35 +157,48 @@ const generateHaipaiStart = () => {
 };
 
 
-function App() {
-  const [initialMethod, setInitialMethod] = useState("ron");
-  const params = new URLSearchParams(window.location.search);
+function resolveInitialGameState() {
+  const urlParams = parseUrlGameParams(window.location.search);
+  const saved = loadGameState();
 
-  const initialPlayers = [
-    { name: params.get("player1") || "プレイヤー1", score: 25000, reached: false },
-    { name: params.get("player2") || "プレイヤー2", score: 25000, reached: false },
-    { name: params.get("player3") || "プレイヤー3", score: 25000, reached: false },
-    { name: params.get("player4") || "プレイヤー4", score: 25000, reached: false },
-  ];
+  if (saved) {
+    const hasDifferentUrlParams = urlParams.hasParams && saved.sourceQuery !== urlParams.search;
+    return {
+      players: saved.players,
+      reachSticks: saved.reachSticks,
+      round: saved.round,
+      scoreHistory: saved.scoreHistory,
+      sourceQuery: saved.sourceQuery,
+      pendingUrlParams: hasDifferentUrlParams ? urlParams : null,
+    };
+  }
+
+  return {
+    players: createDefaultPlayers(urlParams.playerNames),
+    reachSticks: 0,
+    round: createInitialRound(urlParams.dealerIndex),
+    scoreHistory: [],
+    sourceQuery: urlParams.hasParams ? urlParams.search : '',
+    pendingUrlParams: null,
+  };
+}
+
+function App() {
+  const [initialState] = useState(() => resolveInitialGameState());
+  const [initialMethod, setInitialMethod] = useState("ron");
   const reachSound = new Audio(import.meta.env.BASE_URL + 'sounds/reach.wav');
   const ryuukyokuAudio = new Audio(import.meta.env.BASE_URL + 'sounds/ryuukyoku.wav');
   const ronAudio = new Audio(import.meta.env.BASE_URL + 'sounds/ron.wav');
   const tsumoAudio = new Audio(import.meta.env.BASE_URL + 'sounds/tsumo.wav');
 
-  const dealerIndexParam = parseInt(params.get("dealerIndex"), 10);
-
-  const [players, setPlayers] = useState(initialPlayers);
-  const [reachSticks, setReachSticks] = useState(0);
+  const [players, setPlayers] = useState(initialState.players);
+  const [reachSticks, setReachSticks] = useState(initialState.reachSticks);
   const [cancelIndex, setCancelIndex] = useState(null);
   const [showModalWin, setShowModalWin] = useState(false);
   const [winnerIndex, setWinnerIndex] = useState(null);
   const [showModalResult, setShowModalResult] = useState(false);
   const [winResult, setWinResult] = useState(null);
-  const [round, setRound] = useState({
-    wind: "東",
-    number: 1,
-    dealerIndex: isNaN(dealerIndexParam) ? Math.floor(Math.random() * 4) : dealerIndexParam,
-  });
+  const [round, setRound] = useState(initialState.round);
   const [showModalTenpai, setShowModalTenpai] = useState(false);
   const [tenpaiIndexes, setTenpaiIndexes] = useState([]);
 
@@ -186,13 +208,89 @@ function App() {
   const [showModalRanking, setShowModalRanking] = useState(false);
   const [showModalPenalty, setShowModalPenalty] = useState(false);
   const [showModalExport, setShowModalExport] = useState(false);
-  const [scoreHistory, setScoreHistory] = useState([]);
+  const [scoreHistory, setScoreHistory] = useState(initialState.scoreHistory);
   const [showModalScoreHistory, setShowModalScoreHistory] = useState(false);
   const [showModalUndoConfirm, setShowModalUndoConfirm] = useState(false);
   const [undoPreview, setUndoPreview] = useState(null);
   const [showModalUrlGenerate, setShowModalUrlGenerate] = useState(false);
+  const [showModalReset, setShowModalReset] = useState(false);
+  const [sourceQuery, setSourceQuery] = useState(initialState.sourceQuery);
+  const [pendingUrlParams, setPendingUrlParams] = useState(initialState.pendingUrlParams);
+
+  // 対局データをlocalStorageに自動保存
+  useEffect(() => {
+    saveGameState({
+      players,
+      reachSticks,
+      round,
+      scoreHistory,
+      sourceQuery,
+    });
+  }, [players, reachSticks, round, scoreHistory, sourceQuery]);
 
   //handle集
+
+    const handleResetRequest = () => {
+      setShowModalOthers(false);
+      setShowModalReset(true);
+    };
+
+    const handleResetConfirm = ({ keepNames }) => {
+      clearGameState();
+      const nextNames = keepNames ? players.map((p) => p.name) : [];
+      setPlayers(createDefaultPlayers(nextNames));
+      setReachSticks(0);
+      setRound(createInitialRound());
+      setScoreHistory([]);
+      setWinResult(null);
+      setTenpaiIndexes([]);
+      setCancelIndex(null);
+      setWinnerIndex(null);
+      setUndoPreview(null);
+      setShowModalReset(false);
+
+      if (!keepNames && window.location.search) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch (error) {
+          console.warn('URLの更新に失敗しました:', error);
+        }
+        setSourceQuery('');
+      } else {
+        setSourceQuery(window.location.search);
+      }
+    };
+
+    const handleResetCancel = () => {
+      setShowModalReset(false);
+    };
+
+    const handleApplyUrlParams = () => {
+      if (!pendingUrlParams) return;
+      clearGameState();
+      setPlayers(createDefaultPlayers(pendingUrlParams.playerNames));
+      setReachSticks(0);
+      setRound(createInitialRound(pendingUrlParams.dealerIndex));
+      setScoreHistory([]);
+      setWinResult(null);
+      setTenpaiIndexes([]);
+      setCancelIndex(null);
+      setWinnerIndex(null);
+      setUndoPreview(null);
+      setSourceQuery(pendingUrlParams.search);
+      setPendingUrlParams(null);
+    };
+
+    const handleKeepSavedGame = () => {
+      setPendingUrlParams(null);
+      if (window.location.search) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch (error) {
+          console.warn('URLの更新に失敗しました:', error);
+        }
+      }
+    };
 
 
     // URL生成関連のハンドラー（他のハンドラーと一緒に追加）
@@ -924,6 +1022,7 @@ function App() {
             onDraw={handleDraw}
             onUndo={handleUndoRequest}
             onUrlGenerate={handleUrlGenerate}
+            onReset={handleResetRequest}
           />
 
           <ModalRanking
@@ -960,6 +1059,40 @@ function App() {
             players={players}
             onClose={handleUrlGenerateClose}
           />
+
+          <ModalReset
+            visible={showModalReset}
+            onConfirm={handleResetConfirm}
+            onCancel={handleResetCancel}
+          />
+
+          {pendingUrlParams && (
+            <div className="modal-backdrop">
+              <div className="modal modal--medium modal-url-conflict">
+                <div className="modal__header">
+                  <h2 className="modal__title">保存データがあります</h2>
+                </div>
+                <div className="modal__content">
+                  <p className="modal-url-conflict__description">
+                    前回の対局データが保存されています。URLに指定されたプレイヤーで新しく対局を始めますか？
+                  </p>
+                  <ul className="modal-url-conflict__list">
+                    {pendingUrlParams.playerNames.map((name, index) => (
+                      <li key={index}>プレイヤー{index + 1}: {name}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="modal__actions">
+                  <button className="btn btn--danger" onClick={handleApplyUrlParams}>
+                    URLの設定で新規対局
+                  </button>
+                  <button className="btn btn--primary" onClick={handleKeepSavedGame}>
+                    前回の対局を続ける
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {showModalUndoConfirm && (
             <div className="modal-backdrop">

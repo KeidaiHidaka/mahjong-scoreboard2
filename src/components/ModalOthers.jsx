@@ -3,7 +3,7 @@
 import React from "react";
 import "./styles/modals.css";
 
-function ModalOthers({ visible, onClose, onRanking, onPenalty, onExport, onScoreHistory, onConfirm, onCancel, onDraw, onUndo, onUrlGenerate }) {
+function ModalOthers({ visible, onClose, onRanking, onPenalty, onExport, onScoreHistory, onConfirm, onCancel, onDraw, onUndo, onUrlGenerate, onReset }) {
   if (!visible) return null;
 
   return (
@@ -33,6 +33,9 @@ function ModalOthers({ visible, onClose, onRanking, onPenalty, onExport, onScore
             </button>
             <button className="btn btn--info others-button" onClick={onUrlGenerate}>
               URL生成
+            </button>
+            <button className="btn btn--danger others-button" onClick={onReset}>
+              新規対局（リセット）
             </button>
           </div>
         </div>
