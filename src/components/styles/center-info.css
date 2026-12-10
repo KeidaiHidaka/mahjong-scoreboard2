@@ -140,7 +140,6 @@
   }
 }
 
-
 @media (max-height: 600px) {
   .round-info {
     font-size: 20px;
@@ -156,5 +155,34 @@
   .mahjong-app__draw-button {
     padding: 3px 8px;
     font-size: 11px;
+  }
+}
+
+/* タブレット・PC用レイアウト（769px以上） */
+@media (min-width: 769px) {
+  .center-info {
+    background: rgba(0, 0, 0, 0.22);
+    border: 2px solid rgba(74, 163, 115, 0.65);
+    border-radius: var(--border-radius-xl);
+    padding: 20px 28px;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(6px);
+    min-width: 240px;
+  }
+
+  .center-info .round-info {
+    font-size: 32px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .center-info .reach-sticks {
+    font-size: 17px;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .center-info .center-buttons {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--spacing-md);
   }
 }

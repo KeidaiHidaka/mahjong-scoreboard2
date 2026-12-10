@@ -407,3 +407,66 @@
     padding: 1px 3px;
   }
 }
+
+/* タブレット・PC用レイアウト（769px以上） */
+@media (min-width: 769px) {
+  .player-panel.player-panel--top,
+  .player-panel.player-panel--bottom {
+    width: min(460px, calc(100vw - 360px));
+    min-width: 320px;
+    height: auto;
+    min-height: 112px;
+    padding: 12px 20px;
+  }
+
+  .player-panel.player-panel--top .player-info,
+  .player-panel.player-panel--bottom .player-info {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .player-panel.player-panel--top .player-panel__name-section,
+  .player-panel.player-panel--bottom .player-panel__name-section,
+  .player-panel.player-panel--left .player-panel__name-section,
+  .player-panel.player-panel--right .player-panel__name-section {
+    margin-bottom: 0;
+  }
+
+  .player-panel.player-panel--top .player-panel__stats,
+  .player-panel.player-panel--bottom .player-panel__stats {
+    flex-direction: row;
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .player-panel.player-panel--top .player-panel__buttons,
+  .player-panel.player-panel--bottom .player-panel__buttons {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .player-panel.player-panel--left,
+  .player-panel.player-panel--right {
+    width: clamp(290px, 44dvh, 420px);
+    height: auto;
+    min-height: 112px;
+    padding: 10px 16px;
+  }
+
+  .player-panel.player-panel--left .player-info,
+  .player-panel.player-panel--right .player-info {
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .player-panel.player-panel--left .player-panel__buttons,
+  .player-panel.player-panel--right .player-panel__buttons {
+    gap: 8px;
+  }
+
+  .player-panel.panel--reversed:hover {
+    transform: rotate(180deg) scale(1.03) !important;
+  }
+}

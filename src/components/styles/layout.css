@@ -169,18 +169,32 @@
   }
 }
 
-/* 縦横比に基づく調整 */
-@media (aspect-ratio < 1) {
+/* 縦横比に基づく調整（スマホ・小型端末向け） */
+@media (max-width: 768px) and (aspect-ratio < 1) {
   /* 縦長画面（通常のスマホ縦向き） */
   .mahjong-app {
     grid-template-rows: 0.8fr 1.6fr 0.8fr;
   }
 }
 
-@media (aspect-ratio > 1.5) {
-  /* 横長画面（スマホ横向き、タブレット横向き） */
+@media (max-width: 768px) and (aspect-ratio > 1.5) {
+  /* 横長画面（スマホ横向き） */
   .mahjong-app {
     grid-template-rows: 1fr 1.2fr 1fr;
     grid-template-columns: 120px 1fr 120px;
+  }
+}
+
+/* タブレット・PC用レイアウト（769px以上） */
+@media (min-width: 769px) {
+  .mahjong-app {
+    width: min(100vw, 1120px);
+    height: min(100dvh, 900px);
+    margin: auto;
+    background: transparent;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 160px 1fr 160px;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
   }
 }
