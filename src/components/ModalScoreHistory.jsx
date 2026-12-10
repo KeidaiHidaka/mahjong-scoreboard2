@@ -155,19 +155,18 @@ function ModalScoreHistory({ visible, history, onClose, onCsvExport }) {
                   
                   {item.chipInfo && item.chipInfo.unit > 0 && (
                     <div className="history-reach-bonus">
-                      <p>
-                        ボーナスチップ: +{item.chipInfo.totalGain}枚
-                        {item.chipChanges && (
-                          <span>
-                            （
-                            {item.chipChanges
-                              .filter((c) => c.change !== 0)
-                              .map((c) => `${c.name} ${formatChips(c.change)}`)
-                              .join(" / ")}
-                            ）
-                          </span>
-                        )}
-                      </p>
+                      <p>ボーナスチップ: +{item.chipInfo.totalGain}枚</p>
+                      {item.chipChanges && (
+                        <div className="history-chip-details">
+                          {item.chipChanges
+                            .filter((c) => c.change !== 0)
+                            .map((c, chipIndex) => (
+                              <div key={chipIndex}>
+                                {c.name} {formatChips(c.change)}
+                              </div>
+                            ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
